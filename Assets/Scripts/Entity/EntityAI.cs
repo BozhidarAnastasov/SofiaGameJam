@@ -136,6 +136,20 @@ public class EntityAI : MonoBehaviour
     {
         if (lurksInElectrical && doorOpen != null && GameProgress.Get(StoryFlag.EnemyInElectrical))
             StartCoroutine(Lurk());          // not stored in 'routine': ScriptAppear stops that one
+        else if (lurksInElectrical && doorOpen != null && GameProgress.Get(StoryFlag.CaughtInElectrical))
+            routine = StartCoroutine(ComeBack());
+    }
+
+    const float RetryHeadStart = 4f;
+
+    // Retry after he caught her here: the door is already kicked in, so he just walks back through it.
+    IEnumerator ComeBack()
+    {
+        yield return new WaitForSeconds(RetryHeadStart);
+        if (RoomTransition.IsBusy) yield break;               // she left first: he comes next time
+        GameProgress.Set(StoryFlag.CaughtInElectrical, false);
+        GameAudio.Play(GameAudio.Sounds != null ? GameAudio.Sounds.knifeGrinding : null, 0.8f);
+        EnterThroughDoor();
     }
 
     // Electrical after his walk through the Lobby: he is already here and comes straight at her.
@@ -165,10 +179,10 @@ public class EntityAI : MonoBehaviour
     public float ScriptSpeed { get; set; }
 
     /// Switch from a scripted walk to an endless patrol along these points (stops and looks around at each).
-    public void BeginPatrol(Transform[] points)
+    public void BeginPatrol(Transform[] points, int first = 0)
     {
         patrolPoints = points;
-        patrolIndex = 0;
+        patrolIndex = first;
         hasScript = false;
         ScriptArrived = true;
         if (state == State.Waiting || Hunting) return;
@@ -264,6 +278,11 @@ public class EntityAI : MonoBehaviour
         GameAudio.Play(lib != null ? lib.doorSlam : null);
         StartCoroutine(CameraShake(0.35f, 0.12f));
 
+        EnterThroughDoor();
+    }
+
+    void EnterThroughDoor()
+    {
         transform.position = doorOutside != null ? doorOutside.position : transform.position;
         SetVisible(true);
         rb.simulated = true;
@@ -506,6 +525,7 @@ public class EntityAI : MonoBehaviour
     {
         if (RoomTransition.IsBusy) return;                    // too late: she made it out
         GameProgress.SaveHotbarForRetry();                    // Retry brings her items back with her
+        if (lurksInElectrical && doorOpen != null) GameProgress.Set(StoryFlag.CaughtInElectrical);
         state = State.Grabbing;
         if (routine != null) StopCoroutine(routine);
         if (footsteps != null) footsteps.StopNow();

@@ -23,6 +23,7 @@ public enum StoryFlag
     BedTakenOut,          // she dragged the bed out of Dr. Mundo's cabinet onto the second floor
     CabinetVisitDone,     // the psycho's visit to Dr. Mundo's cabinet (when she first moves the bed) is over
     Floor2PatrolDone,     // after the bed fell he came up to the second floor and patrolled until she left it
+    CaughtInElectrical,   // he got her in Electrical: after Retry he walks back in
 }
 
 public static class GameProgress

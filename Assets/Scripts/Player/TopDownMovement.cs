@@ -513,7 +513,7 @@ public class TopDownMovement : MonoBehaviour
         UpdateStaminaVisuals();
 
         // out of breath the moment the stamina bar runs dry
-        if (exhausted && !wasExhausted) GameAudio.Play(GameAudio.Sounds != null ? GameAudio.Sounds.girlExhaust : null, 0.8f, 0.04f, gameObject);
+        if (exhausted && !wasExhausted) GameAudio.PlayIfSilent(GameAudio.Sounds != null ? GameAudio.Sounds.girlExhaust : null, 0.8f, 0.04f, gameObject);
         wasExhausted = exhausted;
         UpdateFootsteps(hasInput);
     }

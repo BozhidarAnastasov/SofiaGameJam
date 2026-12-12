@@ -126,17 +126,21 @@ public class CoatHide : MonoBehaviour
         }
     }
 
-    // CoatUse: the rustle starts ~0.7 s into the file, so skip the silence and it sounds right away
+    // CoatUse: the rustle starts ~0.55 s into the file, so skip the quiet lead-in and it sounds right away
     void PlayCoatSound(float volume) =>
-        GameAudio.PlayFrom(GameAudio.Sounds != null ? GameAudio.Sounds.coatUse : null, 0.65f, volume, gameObject);
+        GameAudio.PlayFrom(GameAudio.Sounds != null ? GameAudio.Sounds.coatUse : null, 0.51f, volume, gameObject);
 
     void Uncover()
     {
         hidden = IsHidden = false;
-        if (move != null && move.enabled) PlayCoatSound(0.6f);    // throws it off (quiet; not when she was caught)
         stillFor = 0f;
-        foreach (var r in hiddenSprites) if (r != null) r.enabled = true;
-        foreach (var l in hiddenLights) if (l != null) l.enabled = true;
+        // caught: the kill animation draws her now, so her own sprite stays hidden
+        if (move != null && move.enabled)
+        {
+            PlayCoatSound(0.6f);                                  // throws it off (quiet)
+            foreach (var r in hiddenSprites) if (r != null) r.enabled = true;
+            foreach (var l in hiddenLights) if (l != null) l.enabled = true;
+        }
         hiddenSprites.Clear(); hiddenLights.Clear();
         if (pile != null) pile.enabled = false;
         Debug.Log("[CoatHide] She threw the coat off.", this);

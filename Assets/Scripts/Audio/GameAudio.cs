@@ -85,6 +85,15 @@ public class GameAudio : MonoBehaviour
         return clip;
     }
 
+    /// Play, unless a clip from this slot is still sounding, so long voice clips never stack.
+    public static void PlayIfSilent(AudioClip[] slot, float volume = 1f, float pitchJitter = 0.04f, GameObject owner = null)
+    {
+        if (slot != null && instance != null)
+            foreach (var s in instance.pool)
+                if (s.isPlaying && System.Array.IndexOf(slot, s.clip) >= 0) return;
+        Play(slot, volume, pitchJitter, owner);
+    }
+
     /// Play at normal pitch and hand back the source, so a scene can follow the clip's own
     /// playback time (source.time) and land visuals exactly on its hits.
     public static AudioSource PlayTracked(AudioClip[] slot, float volume = 1f, GameObject owner = null)

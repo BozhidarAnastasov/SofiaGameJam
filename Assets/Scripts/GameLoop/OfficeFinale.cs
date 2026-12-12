@@ -228,7 +228,7 @@ public class OfficeFinale : MonoBehaviour
         var move = player.GetComponent<TopDownMovement>();
         Vector2 stand = windowStand != null ? (Vector2)windowStand.position : (Vector2)window.position;
         bool inRange = (move == null || (move.enabled && move.CanMove)) && Vector2.Distance(player.position, stand) <= windowReach;
-        if (prompt != null) prompt.Request(this, inRange);
+        if (prompt != null) prompt.Request(this, inRange, Interact);
         if (inRange && Interact.WasPressedThisFrame()) Escape();
     }
 
@@ -253,7 +253,7 @@ public class OfficeFinale : MonoBehaviour
         }
         else
         {
-            GameAudio.Play(GameAudio.Sounds != null ? GameAudio.Sounds.girlExhaust : null);
+            GameAudio.PlayIfSilent(GameAudio.Sounds != null ? GameAudio.Sounds.girlExhaust : null);
         }
 
         // Run the self-contained ending sequence so it flows cleanly to Main Menu
